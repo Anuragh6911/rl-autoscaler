@@ -47,3 +47,7 @@ build/
 *.zip
 gradle-*.zip
 build/
+
+
+gradle.zip
+
