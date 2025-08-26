@@ -159,7 +159,7 @@ public class LoadGenApp {
         // Allow target URL override via environment variable or system property
         String targetUrl = System.getenv("TARGET_URL");
         if (targetUrl == null) {
-            targetUrl = System.getProperty("target.url", DEFAULT_TARGET_URL);
+            targetUrl = System.getProperty("target.url", DEFAULT_TARGET_URL); //get the url from the env.
         }
         
         logger.info("Load Generator starting...");

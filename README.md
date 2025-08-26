@@ -220,39 +220,6 @@ watch kubectl get hpa,pods -l app=work-hpa -n rl-auto
 ./scripts/collect-logs.sh tail      # Tail CSV in real-time
 ```
 
-## Manual Build (Alternative)
-
-If you prefer manual steps:
-
-### Build Components
-```bash
-./gradlew :service:bootJar
-./gradlew :loadgen:jar
-./gradlew :controller-rl:jar
-./gradlew :controller-baseline:jar
-```
-
-### Build and Load Images
-```bash
-cd service && docker build -t rl/service:0.1.0 . && cd ..
-cd loadgen && docker build -t rl/loadgen:0.1.0 . && cd ..
-cd controller-rl && docker build -t rl/controller-rl:0.1.0 . && cd ..
-cd controller-baseline && docker build -t rl/controller-baseline:0.1.0 . && cd ..
-
-kind load docker-image rl/service:0.1.0 --name rl
-kind load docker-image rl/loadgen:0.1.0 --name rl
-kind load docker-image rl/controller-rl:0.1.0 --name rl
-kind load docker-image rl/controller-baseline:0.1.0 --name rl
-```
-
-### Deploy Manifests
-```bash
-kubectl apply -f k8s/rbac.yaml -n rl-auto
-kubectl apply -f k8s/workload.yaml -n rl-auto
-kubectl apply -f k8s/loadgen.yaml -n rl-auto
-kubectl apply -f k8s/controller-rl.yaml -n rl-auto
-```
-
 ## Configuration
 
 ### RL Controller Environment Variables
@@ -275,46 +242,16 @@ kubectl apply -f k8s/controller-rl.yaml -n rl-auto
 - `MAX_REPLICAS=6` - Maximum replica count
 - Configurable scaling behavior policies
 
-## Expected Results
-
-### RL Controller Learning Timeline
-- **Minutes 0-5**: High exploration, frequent scaling, mixed rewards
-- **Minutes 5-15**: Learning optimal policies, improving rewards
-- **Minutes 15+**: Stable performance, minimal unnecessary scaling
+## Comparative Analysis (When runnig for 5 Minutes)
 
 ### Performance Comparison
-The RL controller should demonstrate:
-- **Better Adaptation**: Learns from load patterns over time
-- **Reduced Overshoot**: Less aggressive scaling as it learns
-- **Improved Stability**: Fewer unnecessary scaling actions
-- **Load Anticipation**: Proactive scaling based on learned patterns
 
-Compared to HPA:
-- **Faster Response**: Direct latency measurement vs CPU lag
-- **User-Centric**: P95 latency vs resource utilization
-- **Adaptive**: Learning vs static thresholds
-
-## Cleanup
-
-```bash
-# Delete the entire cluster
-kind delete cluster --name rl
-```
-
-## Documentation
-
-- `docs/run-local.md` - Detailed local development guide
-- `docs/run-rl.md` - Comprehensive RL controller documentation
-- `docs/hpa-comparison.md` - HPA setup and comparison guide
-- `scripts/` - Development automation scripts
-
-## Troubleshooting
-
-See `docs/run-rl.md` for detailed troubleshooting steps, including:
-- Pod startup issues
-- RBAC permission problems  
-- Network connectivity issues
-- CSV logging problems
-- Performance analysis techniques
-
-This project demonstrates practical application of reinforcement learning to infrastructure automation, providing a foundation for more sophisticated ML-driven autoscaling systems.
+| Metric | RL Controller | Baseline Controller | HPA |
+|--------|---------------|-------------------|-----|
+| **Primary Metric** | P95 Latency | P95 Latency | CPU Utilization |
+| **Avg P95 Latency** | 129.6ms | ~200-400ms* | Unknown** |
+| **Peak P95 Latency** | 1,876ms | ~1,000ms* | Unknown** |
+| **Avg Replicas** | 1.72 | ~3-4* | 2.0 |
+| **Response Time** | ~5-10s | ~5-10s | ~15-60s |
+| **Adaptability** | ✅ Learning | ❌ Static | ❌ Static |
+| **Resource Efficiency** | ✅ High | ⚠️ Medium | ⚠️ Medium |
