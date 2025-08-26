@@ -1,0 +1,27 @@
+plugins {
+    id 'application'
+}
+
+application {
+    mainClass = 'com.example.rlautoscaler.controller.rl.ControllerMain'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'io.fabric8:kubernetes-client:6.9.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+    implementation 'com.fasterxml.jackson.core:jackson-core:2.15.2'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations:2.15.2'
+}
+
+jar {
+    enabled = true
+    archiveFileName = 'controller-rl-app.jar'
+    manifest {
+        attributes 'Main-Class': 'com.example.rlautoscaler.controller.rl.ControllerMain'
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}

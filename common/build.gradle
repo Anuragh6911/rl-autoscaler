@@ -1,0 +1,4 @@
+dependencies {
+    // No additional dependencies for now
+    // Will add metrics and utility libraries as needed
+}

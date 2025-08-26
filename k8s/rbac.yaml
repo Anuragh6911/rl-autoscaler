@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: rl-controller-sa
+  namespace: rl-auto
+  labels:
+    app: rl-controller
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rl-scale-role
+  namespace: rl-auto
+  labels:
+    app: rl-controller
+rules:
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments/scale"]
+  verbs: ["get", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rl-scale-binding
+  namespace: rl-auto
+  labels:
+    app: rl-controller
+subjects:
+- kind: ServiceAccount
+  name: rl-controller-sa
+  namespace: rl-auto
+roleRef:
+  kind: Role
+  name: rl-scale-role
+  apiGroup: rbac.authorization.k8s.io

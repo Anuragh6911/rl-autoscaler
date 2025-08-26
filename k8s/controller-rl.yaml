@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: controller-rl
+  namespace: rl-auto
+  labels:
+    app: controller-rl
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: controller-rl
+  template:
+    metadata:
+      labels:
+        app: controller-rl
+    spec:
+      serviceAccountName: rl-controller-sa
+      containers:
+      - name: controller-rl
+        image: rl/controller-rl:0.1.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: TARGET_P95
+          value: "200"
+        - name: MIN_REPLICAS
+          value: "1"
+        - name: MAX_REPLICAS
+          value: "6"
+        - name: INTERVAL_SEC
+          value: "5"
+        - name: NAMESPACE
+          value: "rl-auto"
+        - name: DEPLOYMENT
+          value: "work-deploy"
+        - name: PROBE_URL
+          value: "http://work-svc.rl-auto.svc.cluster.local/work?n=1500"
+        - name: LEARNING_RATE
+          value: "0.3"
+        - name: DISCOUNT_FACTOR
+          value: "0.8"
+        - name: INITIAL_EPSILON
+          value: "0.2"
+        - name: EPSILON_DECAY
+          value: "0.999"
+        - name: MIN_EPSILON
+          value: "0.05"
+        - name: PROBE_REQUESTS
+          value: "150"
+        - name: PROBE_TIMEOUT_MS
+          value: "2000"
+        - name: JAVA_OPTS
+          value: "-Xmx512m -Xms256m"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "300m"
+        volumeMounts:
+        - name: rl-logs
+          mountPath: /var/log/rl
+        # No health checks needed for controller
+      volumes:
+      - name: rl-logs
+        emptyDir: {}

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: rl-auto
+  labels:
+    app: loadgen
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: loadgen
+  template:
+    metadata:
+      labels:
+        app: loadgen
+    spec:
+      containers:
+      - name: loadgen
+        image: rl/loadgen:0.1.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: TARGET_URL
+          value: "http://work-svc.rl-auto.svc.cluster.local/work"
+        - name: JAVA_OPTS
+          value: "-Xmx256m -Xms128m"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "50m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        # No health checks needed for load generator
+---
+# Optional: ConfigMap for tuning load phases
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loadgen-config
+  namespace: rl-auto
+data:
+  # Future: Could be used to configure load phases dynamically
+  phase-duration: "60"
+  target-url: "http://work-svc.rl-auto.svc.cluster.local/work"

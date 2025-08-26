@@ -1,0 +1,24 @@
+plugins {
+    id 'application'
+}
+
+application {
+    mainClass = 'com.example.rlautoscaler.loadgen.LoadGenApp'
+}
+
+dependencies {
+    implementation project(':common')
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.15.2'
+}
+
+jar {
+    enabled = true
+    archiveFileName = 'loadgen-app.jar'
+    manifest {
+        attributes 'Main-Class': 'com.example.rlautoscaler.loadgen.LoadGenApp'
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
